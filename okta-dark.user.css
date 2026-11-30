@@ -899,10 +899,20 @@
   .applogin-container :is(h1, p) {
     color: var(--muted) !important;
   }
-  /* "Connecting to" icon for Okta's own Dashboard (a blue ring and grid on transparent):
-     in white like the other Okta marks (section 6); other apps' logos in this spot keep their colours */
-  .applogin-container img.logo.okta_enduser {
-    filter: brightness(0) invert(0.9);
+  /* "Connecting to" icon (app launch, and sign-in to an app).
+     Okta's own marks are drawn in white, like the other Okta marks (section 6):
+     the Dashboard icon, the End User Settings icon, and the default icon for apps without a logo of their own.
+     Every other app's logo keeps its colours, on the same light tile as on the dashboard (section 5),
+     since any of them could be dark-on-transparent. */
+  .applogin-container img.logo {
+    &:is(.okta_enduser, .okta_account_settings, [src*="/img/logos/default."]) {
+      filter: brightness(0) invert(0.9);
+    }
+    &:not(.okta_enduser, .okta_account_settings, [src*="/img/logos/default."]) {
+      background-color: var(--logoBg) !important;
+      box-shadow: 0 0 0 3px var(--logoBg) !important;
+      border-radius: 3px !important;
+    }
   }
 
   /* Page footer ("Powered by Okta" / Privacy Policy) */
@@ -1341,6 +1351,13 @@
         }
       }
     }
+    /* Bug: the "Connecting to" icon for Okta End User Settings is an SVG with no size of its own,
+       so it renders 0px wide and the title shows no icon. Give it the 26px other app logos get. */
+    .applogin-container img.logo.okta_account_settings {
+      height: 26px;
+      width: auto;
+    }
+
     /* Sign-in from Settings ("Back to Settings" link):
        Okta pins the link to the top-left corner, but leaves its 400px wrapper in the page, so an empty ~30px box pushes the widget off-centre;
        and at 750px tall or less, it moves the link into that box, above the widget, with poor spacing.
